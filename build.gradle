@@ -1,0 +1,83 @@
+plugins {
+    id 'java'
+    id 'io.qameta.allure' version '2.11.2'
+}
+
+group = 'org.NinjaDemo'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Cucumber BDD Framework Dependencies
+    implementation 'io.cucumber:cucumber-java:7.29.0'
+    implementation 'io.cucumber:cucumber-junit-platform-engine:7.29.0'
+    implementation 'io.cucumber:cucumber-picocontainer:7.29.0'
+    
+    // Selenium WebDriver for Browser Automation
+    implementation 'org.seleniumhq.selenium:selenium-java:4.35.0'
+
+    // JUnit Framework (replaced TestNG)
+    implementation platform('org.junit:junit-bom:5.13.4')
+    implementation 'org.junit.platform:junit-platform-suite:1.13.4'
+    implementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+
+
+    // Logging Framework
+    implementation 'org.slf4j:slf4j-simple:2.0.17'
+    
+    // Enhanced Assertions
+    implementation 'org.assertj:assertj-core:3.27.6'
+    
+    // Test Reporting with Allure
+    implementation 'io.qameta.allure:allure-cucumber7-jvm:2.30.0'
+    implementation 'io.qameta.allure:allure-junit5:2.30.0'
+    
+    // Configuration Management
+    implementation 'com.typesafe:config:1.4.3'
+    
+    // JSON Processing (useful for API testing)
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.0'
+    
+    // Apache Commons for Utilities
+    implementation 'org.apache.commons:commons-lang3:3.19.0'
+}
+
+test {
+    useTestNG() {
+    }
+    systemProperties = System.properties
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+    }
+}
+
+
+// Custom task for running Cucumber tests
+task cucumberTests(type: Test) {
+    useJUnitPlatform()
+    include '**/TestRunner.class'
+    systemProperties = System.properties
+}
+
+// Allure report generation
+allure {
+    adapter {
+        aspectjWeaver.set(true)
+        frameworks {
+            junit5 {
+                adapterVersion.set("2.30.0")
+            }
+        }
+    }
+}
+
